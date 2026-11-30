@@ -458,35 +458,38 @@ html:has(body.dark-mode) {
     background-color: #111111;
 }
 
+/* A scrollable document is what lets Safari draw content behind its toolbar */
 html, body {
-    overflow: hidden;
-    overscroll-behavior: none;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
-
-/* Normal-flow layout (not fixed) so content is drawn behind the toolbar */
 body {
     position: relative;
     display: block;
-    min-height: 0;
-    height: 100vh;          /* fallback */
-    height: 100lvh;
+    height: auto;
+    min-height: calc(100vh + 1px);      /* fallback */
+    min-height: calc(100lvh + 1px);     /* just taller than the screen → scrollable */
 }
 
+/* The stage sticks to the screen, so scrolling never moves the cards */
 .stack-container {
-    position: relative;
+    position: sticky;
+    top: 0;
     height: 100vh;          /* fallback */
-    height: 100lvh;
-    /* center cards in the visible area, not behind the toolbar */
-    padding-bottom: calc(100lvh - 100dvh);
+    height: 100lvh;         /* reaches behind the toolbar */
+    padding-bottom: calc(100lvh - 100dvh);   /* center cards in the visible area */
 }
 
-/* absolute (not fixed) so the bottom fade also reaches behind the toolbar */
 .fade-overlay {
-    position: absolute;
     height: 28vh;
     height: 28dvh;
 }
+.fade-top {
+    position: fixed;
+    top: 0;
+}
 .fade-bottom {
+    position: absolute;
     bottom: 0;
     height: calc(28dvh + (100lvh - 100dvh));
 }
@@ -521,3 +524,16 @@ body.dark-mode .theme-btn .icon-moon { display: none; }
     }
 }
 
+/* ================= Center controls ================= */
+.controls-wrapper {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* ================= Hide page scrollbar ================= */
+html {
+    scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+    display: none;
+}
