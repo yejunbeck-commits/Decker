@@ -12,7 +12,7 @@
         gtag('config', 'G-LHNDJFB9R7');
     </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" type="image/png" href="favicon.png?v=1">
     <title>Decker</title>
     <link rel="stylesheet" href="style.css">
@@ -31,23 +31,32 @@
     </div>
 
     <div class="controls-wrapper" id="controlsWrapper">
+        <div class="ratio-menu" id="ratioMenu" role="menu">
+            <button class="on" data-ratio="ratio-1-1" role="menuitem">1:1</button>
+            <button data-ratio="ratio-16-9" role="menuitem">16:9</button>
+        </div>
+
         <div class="controls">
             <label class="control-btn" for="fileInput">Upload</label>
             <input type="file" id="fileInput" multiple accept="image/*">
 
             <div class="divider"></div>
 
-            <button class="control-btn active" id="ratio11">1:1</button>
-            <button class="control-btn" id="ratio169">16:9</button>
+            <button class="control-btn ratio-btn" id="ratioBtn" aria-haspopup="true" aria-expanded="false">
+                <span id="ratioLabel">1:1</span>
+                <svg class="ratio-caret" viewBox="0 0 10 10" aria-hidden="true">
+                    <path d="M2 6.5 L5 3.5 L8 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
 
-            <div class="divider"></div> 
+            <div class="divider"></div>
 
             <button class="control-btn" id="themeToggle">Dark</button>
 
             <div class="divider"></div>
 
             <button class="control-btn" id="playToggle">Play</button>
-            <button class="control-btn" id="speedControl">CONTROLS: Normal</button>
+            <button class="control-btn" id="speedControl"><span class="speed-prefix">CONTROLS: </span>Normal</button>
 
             <div class="divider"></div>
 
@@ -55,15 +64,13 @@
         </div>
     </div>
 
-    <button class="hide-ui-btn" id="hideUiToggle">Hide UI</button>
-
-        <div class="export-modal" id="exportModal">
+    <div class="export-modal" id="exportModal">
         <div class="export-panel" role="dialog" aria-labelledby="exportTitle">
             <div class="export-head">
                 <h2 id="exportTitle">Export video</h2>
                 <button class="export-x" id="exportCloseX" aria-label="Close">&times;</button>
             </div>
-            
+
             <div class="export-row">
                 <span>Ratio</span>
                 <div class="seg" data-key="ratio">
@@ -112,7 +119,6 @@
             </div>
         </div>
     </div>
-
 
     <script src="script.js"></script>
     <script src="export.js"></script>

@@ -2,11 +2,11 @@ const fileInput = document.getElementById('fileInput');
 const stackContainer = document.getElementById('stackContainer');
 const emptyState = document.getElementById('emptyState');
 const themeToggle = document.getElementById('themeToggle');
-const ratio11Btn = document.getElementById('ratio11');
-const ratio169Btn = document.getElementById('ratio169');
+const ratioBtn = document.getElementById('ratioBtn');
+const ratioLabel = document.getElementById('ratioLabel');
+const ratioMenu = document.getElementById('ratioMenu');
 const playToggle = document.getElementById('playToggle');
 const speedControl = document.getElementById('speedControl');
-const hideUiToggle = document.getElementById('hideUiToggle');
 const controlsWrapper = document.getElementById('controlsWrapper');
 
 let currentRatio = 'ratio-1-1';
@@ -22,46 +22,71 @@ const speeds = [
 ];
 let currentSpeedIndex = 0;
 
-hideUiToggle.addEventListener('click', () => {
-    controlsWrapper.classList.toggle('hidden');
-    if (controlsWrapper.classList.contains('hidden')) {
-        hideUiToggle.textContent = 'Show UI';
-    } else {
-        hideUiToggle.textContent = 'Hide UI';
-    }
-});
-
+// ---------- Theme ----------
 themeToggle.addEventListener('click', () => {
     document.body.classList.toggle('dark-mode');
     themeToggle.textContent = document.body.classList.contains('dark-mode') ? 'Light' : 'Dark';
 });
 
-ratio11Btn.addEventListener('click', () => {
-    setRatio('ratio-1-1', ratio11Btn, ratio169Btn);
-    updateStack();
+// ---------- Ratio dropdown ----------
+function positionRatioMenu() {
+    const b = ratioBtn.getBoundingClientRect();
+    const w = controlsWrapper.getBoundingClientRect();
+    ratioMenu.style.left = `${b.left - w.left + b.width / 2}px`;
+}
+
+function openRatioMenu() {
+    positionRatioMenu();
+    ratioMenu.classList.add('open');
+    ratioBtn.classList.add('open');
+    ratioBtn.setAttribute('aria-expanded', 'true');
+}
+
+function closeRatioMenu() {
+    ratioMenu.classList.remove('open');
+    ratioBtn.classList.remove('open');
+    ratioBtn.setAttribute('aria-expanded', 'false');
+}
+
+ratioBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ratioMenu.classList.contains('open') ? closeRatioMenu() : openRatioMenu();
 });
 
-ratio169Btn.addEventListener('click', () => {
-    setRatio('ratio-16-9', ratio169Btn, ratio11Btn);
-    updateStack();
+ratioMenu.querySelectorAll('button').forEach(opt => {
+    opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setRatio(opt.dataset.ratio);
+        closeRatioMenu();
+    });
 });
 
-function setRatio(ratioClass, activeBtn, inactiveBtn) {
+document.addEventListener('click', (e) => {
+    if (!ratioMenu.contains(e.target)) closeRatioMenu();
+});
+window.addEventListener('resize', closeRatioMenu);
+document.querySelector('.controls').addEventListener('scroll', closeRatioMenu);
+
+function setRatio(ratioClass) {
     currentRatio = ratioClass;
-    activeBtn.classList.add('active');
-    inactiveBtn.classList.remove('active');
+    ratioMenu.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('on', b.dataset.ratio === ratioClass);
+    });
+    ratioLabel.textContent = ratioClass === 'ratio-16-9' ? '16:9' : '1:1';
 
     document.querySelectorAll('.card').forEach(card => {
         card.classList.remove('ratio-1-1', 'ratio-16-9');
         card.classList.add(currentRatio);
     });
+    updateStack();
 }
 
+// ---------- Speed / Play ----------
 speedControl.addEventListener('click', () => {
     currentSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
     const speedSettings = speeds[currentSpeedIndex];
 
-    speedControl.textContent = `CONTROLS: ${speedSettings.label}`;
+    speedControl.innerHTML = `<span class="speed-prefix">CONTROLS: </span>${speedSettings.label}`;
 
     if (isPlaying) {
         clearTimeout(autoPlayTimer);
@@ -99,13 +124,16 @@ function scheduleNextCard() {
     }, currentDelay);
 }
 
-// 키보드 조작 이벤트
+// ---------- Keyboard ----------
 window.addEventListener('keydown', (e) => {
+    if (document.getElementById('exportModal')?.classList.contains('open')) return;
+
     if (e.code === 'Space') {
         e.preventDefault();
         togglePlay();
         return;
     }
+    if (e.key === 'Escape') closeRatioMenu();
 
     if (isPlaying || isAnimating) return;
     const cards = document.querySelectorAll('.card');
@@ -120,6 +148,7 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
+// ---------- Upload ----------
 fileInput.addEventListener('change', (e) => {
     const files = Array.from(e.target.files);
     if (files.length > 0) {
@@ -147,7 +176,7 @@ function createCard(imageSrc) {
     card.appendChild(img);
     stackContainer.appendChild(card);
 
-    // 마우스 클릭 조작 (중앙 카드 클릭 시 다음 카드, 주변 카드 클릭 시 해당 카드로 이동)
+    // Click: center card → next, side card → jump to it
     card.addEventListener('click', () => {
         if (isPlaying || isAnimating) return;
         const cards = Array.from(stackContainer.querySelectorAll('.card'));
@@ -167,51 +196,52 @@ function createCard(imageSrc) {
     updateStack();
 }
 
+// ---------- Layout ----------
+function getSlot(diff, firstOffset, stepOffset) {
+    const a = Math.abs(diff);
+    const sign = diff > 0 ? 1 : -1;
+    if (a === 0) return { z: 10, y: 0, scale: 1, opacity: 1, pe: 'auto' };
+    if (a === 1) return { z: 6, y: sign * firstOffset, scale: 0.54, opacity: 0.95, pe: 'auto' };
+    if (a === 2) return { z: 4, y: sign * (firstOffset + stepOffset), scale: 0.54, opacity: 0.95, pe: 'auto' };
+    return { z: 1, y: sign * (firstOffset + stepOffset * 2), scale: 0.54, opacity: 0, pe: 'none' };
+}
+
 function updateStack() {
     const cards = Array.from(stackContainer.querySelectorAll('.card'));
     const total = cards.length;
     if (total === 0) return;
 
-    const centerScale = 1;
-    const sideScale = 0.54;
     const firstOffset = currentRatio === 'ratio-1-1' ? 310 : 272;
     const stepOffset = currentRatio === 'ratio-1-1' ? 236 : 208;
 
     cards.forEach((card, index) => {
+        // Always wrap so the stack is a true loop
         let diff = index - activeIndex;
-        if (total > 4) {
-            if (diff > total / 2) diff -= total;
-            if (diff < -total / 2) diff += total;
-        }
+        if (diff > total / 2) diff -= total;
+        if (diff < -total / 2) diff += total;
+
+        const slot = getSlot(diff, firstOffset, stepOffset);
+        const prev = card.dataset.diff === undefined ? null : Number(card.dataset.diff);
+        card.dataset.diff = diff;
 
         card.classList.toggle('is-center', diff === 0);
+        card.style.zIndex = slot.z;
+        card.style.pointerEvents = slot.pe;
 
-        if (diff === 0) {
-            card.style.zIndex = 10;
-            card.style.transform = `translateY(0px) scale(${centerScale})`;
-            card.style.opacity = 1;
-            card.style.pointerEvents = 'auto';
-        } else if (Math.abs(diff) === 1) {
-            const sign = diff > 0 ? 1 : -1;
-            const yOffset = sign * firstOffset;
-            card.style.zIndex = 6;
-            card.style.transform = `translateY(${yOffset}px) scale(${sideScale})`;
-            card.style.opacity = 0.95;
-            card.style.pointerEvents = 'auto';
-        } else if (Math.abs(diff) === 2) {
-            const sign = diff > 0 ? 1 : -1;
-            const yOffset = sign * (firstOffset + stepOffset);
-            card.style.zIndex = 4;
-            card.style.transform = `translateY(${yOffset}px) scale(${sideScale})`;
-            card.style.opacity = 0.95;
-            card.style.pointerEvents = 'auto';
-        } else {
-            const sign = diff > 0 ? 1 : -1;
-            const yOffset = sign * (firstOffset + stepOffset * 2);
-            card.style.zIndex = 1;
-            card.style.transform = `translateY(${yOffset}px) scale(${sideScale})`;
+        // A card that wraps from one end to the other would otherwise slide
+        // across the whole stack behind the others. Teleport it instead.
+        const wrapped = prev !== null && Math.abs(diff - prev) > 1;
+
+        if (wrapped) {
+            card.style.transition = 'none';
             card.style.opacity = 0;
-            card.style.pointerEvents = 'none';
+            card.style.transform = `translateY(${slot.y}px) scale(${slot.scale})`;
+            void card.offsetWidth;          // commit the jump without animating
+            card.style.transition = '';
+            card.style.opacity = slot.opacity; // fade in at the new spot
+        } else {
+            card.style.transform = `translateY(${slot.y}px) scale(${slot.scale})`;
+            card.style.opacity = slot.opacity;
         }
     });
 }
