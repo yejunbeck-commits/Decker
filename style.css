@@ -449,39 +449,45 @@ body.dark-mode {
 }
 
 /* ================= Viewport fix (iOS Safari) ================= */
+/* Safari paints the status bar & toolbar area with the <html> background */
 html {
-    height: 100%;
-    background-color: var(--bg-color);
+    background-color: #FEFEFE;
     transition: background-color 0.5s ease;
 }
+html:has(body.dark-mode) {
+    background-color: #111111;
+}
+
 html, body {
     overflow: hidden;
     overscroll-behavior: none;
 }
-body {
-    position: fixed;
-    inset: 0;
-    height: 100vh;          /* fallback */
-    height: 100lvh;         /* extend behind Safari's toolbar */
-    min-height: 0;
-}
 
-/* Fill the full (large) viewport, but center cards in the visible area */
-.stack-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+/* Normal-flow layout (not fixed) so content is drawn behind the toolbar */
+body {
+    position: relative;
+    display: block;
+    min-height: 0;
     height: 100vh;          /* fallback */
     height: 100lvh;
+}
+
+.stack-container {
+    position: relative;
+    height: 100vh;          /* fallback */
+    height: 100lvh;
+    /* center cards in the visible area, not behind the toolbar */
     padding-bottom: calc(100lvh - 100dvh);
 }
 
+/* absolute (not fixed) so the bottom fade also reaches behind the toolbar */
 .fade-overlay {
+    position: absolute;
     height: 28vh;
     height: 28dvh;
 }
 .fade-bottom {
+    bottom: 0;
     height: calc(28dvh + (100lvh - 100dvh));
 }
 
