@@ -449,25 +449,42 @@ body.dark-mode {
 }
 
 /* ================= Viewport fix (iOS Safari) ================= */
-html, body {
+html {
     height: 100%;
+    background-color: var(--bg-color);
+    transition: background-color 0.5s ease;
+}
+html, body {
     overflow: hidden;
     overscroll-behavior: none;
 }
 body {
     position: fixed;
     inset: 0;
-    min-height: 100vh;      /* fallback */
-    min-height: 100dvh;
-}
-.stack-container {
     height: 100vh;          /* fallback */
-    height: 100dvh;
+    height: 100lvh;         /* extend behind Safari's toolbar */
+    min-height: 0;
 }
+
+/* Fill the full (large) viewport, but center cards in the visible area */
+.stack-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100vh;          /* fallback */
+    height: 100lvh;
+    padding-bottom: calc(100lvh - 100dvh);
+}
+
 .fade-overlay {
     height: 28vh;
     height: 28dvh;
 }
+.fade-bottom {
+    height: calc(28dvh + (100lvh - 100dvh));
+}
+
 
 /* ================= Theme icon ================= */
 .theme-btn {
