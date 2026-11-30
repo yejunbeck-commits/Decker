@@ -448,3 +448,53 @@ body.dark-mode {
     }
 }
 
+/* ================= Viewport fix (iOS Safari) ================= */
+html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+body {
+    position: fixed;
+    inset: 0;
+    min-height: 100vh;      /* fallback */
+    min-height: 100dvh;
+}
+.stack-container {
+    height: 100vh;          /* fallback */
+    height: 100dvh;
+}
+.fade-overlay {
+    height: 28vh;
+    height: 28dvh;
+}
+
+/* ================= Theme icon ================= */
+.theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.theme-btn svg {
+    width: 16px;
+    height: 16px;
+}
+.theme-btn .icon-sun { display: none; }
+body.dark-mode .theme-btn .icon-sun { display: block; }
+body.dark-mode .theme-btn .icon-moon { display: none; }
+
+/* ================= Mobile dividers ================= */
+@media (max-width: 768px) {
+    .divider {
+        display: block;
+        flex-shrink: 0;
+        align-self: center;
+        height: 14px;
+        margin: 0 2px;
+    }
+    .theme-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+

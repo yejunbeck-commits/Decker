@@ -24,9 +24,10 @@ let currentSpeedIndex = 0;
 
 // ---------- Theme ----------
 themeToggle.addEventListener('click', () => {
-    document.body.classList.toggle('dark-mode');
-    themeToggle.textContent = document.body.classList.contains('dark-mode') ? 'Light' : 'Dark';
+    const dark = document.body.classList.toggle('dark-mode');
+    themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
 });
+
 
 // ---------- Ratio dropdown ----------
 function positionRatioMenu() {
@@ -86,7 +87,7 @@ speedControl.addEventListener('click', () => {
     currentSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
     const speedSettings = speeds[currentSpeedIndex];
 
-    speedControl.innerHTML = `<span class="speed-prefix">CONTROLS: </span>${speedSettings.label}`;
+    speedControl.innerHTML = `<span class="speed-prefix">SPEED: </span>${speedSettings.label}`;
 
     if (isPlaying) {
         clearTimeout(autoPlayTimer);
