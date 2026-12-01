@@ -584,3 +584,7 @@ html {
 html::-webkit-scrollbar {
     display: none;
 }
+
+.fade-bottom { background: rgba(255,0,0,.6) !important; }
+body::before { background: #00f !important; }
+html { background: #0f0 !important; }
