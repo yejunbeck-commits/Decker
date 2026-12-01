@@ -25,6 +25,8 @@ let currentSpeedIndex = 0;
 // ---------- Theme ----------
 themeToggle.addEventListener('click', () => {
     const dark = document.body.classList.toggle('dark-mode');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', dark ? '#111111' : '#FEFEFE');
     themeToggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
 });
 

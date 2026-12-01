@@ -480,18 +480,65 @@ body {
     padding-bottom: calc(100lvh - 100dvh);   /* center cards in the visible area */
 }
 
+/* ================= Edge-to-edge fade (behind status bar & Safari toolbar) =================
+   The fades are fixed and over-extend past the screen edges, so the area behind
+   the address bar is always painted with the same colour — no white strip, no seam.
+   Eased multi-stop gradients keep the transition soft instead of a hard band. */
+:root {
+    --fade-overscan: 240px;   /* how far the fade reaches past the screen edge */
+}
+
 .fade-overlay {
-    height: 28vh;
-    height: 28dvh;
-}
-.fade-top {
     position: fixed;
-    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    pointer-events: none;
+    z-index: 20;
 }
+
+.fade-top {
+    top: calc(-1 * var(--fade-overscan));
+    height: calc(var(--fade-overscan) + 22vh + env(safe-area-inset-top));
+    height: calc(var(--fade-overscan) + 22dvh + env(safe-area-inset-top));
+    background: linear-gradient(
+        to bottom,
+        rgba(var(--bg-rgb), 1) 0,
+        rgba(var(--bg-rgb), 1) calc(var(--fade-overscan) + env(safe-area-inset-top) * 0.6),
+        rgba(var(--bg-rgb), 0.82) 58%,
+        rgba(var(--bg-rgb), 0.5) 74%,
+        rgba(var(--bg-rgb), 0.2) 88%,
+        rgba(var(--bg-rgb), 0) 100%
+    );
+}
+
 .fade-bottom {
-    position: absolute;
-    bottom: 0;
-    height: calc(28dvh + (100lvh - 100dvh));
+    bottom: calc(-1 * var(--fade-overscan));
+    height: calc(var(--fade-overscan) + 26vh + env(safe-area-inset-bottom));
+    height: calc(var(--fade-overscan) + 26dvh + env(safe-area-inset-bottom));
+    background: linear-gradient(
+        to top,
+        rgba(var(--bg-rgb), 1) 0,
+        rgba(var(--bg-rgb), 1) calc(var(--fade-overscan) + env(safe-area-inset-bottom) * 0.6),
+        rgba(var(--bg-rgb), 0.82) 58%,
+        rgba(var(--bg-rgb), 0.5) 74%,
+        rgba(var(--bg-rgb), 0.2) 88%,
+        rgba(var(--bg-rgb), 0) 100%
+    );
+}
+
+/* Full-bleed backdrop: guarantees the whole screen (incl. behind the toolbar) is filled */
+body::before {
+    content: "";
+    position: fixed;
+    top: calc(-1 * var(--fade-overscan));
+    bottom: calc(-1 * var(--fade-overscan));
+    left: 0;
+    right: 0;
+    background-color: var(--bg-color);
+    z-index: -1;
+    pointer-events: none;
+    transition: background-color 0.5s ease;
 }
 
 
