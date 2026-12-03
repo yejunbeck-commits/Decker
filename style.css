@@ -179,6 +179,26 @@ input[type="file"] {
     color: var(--text-color);
 }
 
+.empty-state p a {
+    color: inherit;
+    text-decoration: none;
+    pointer-events: auto;          /* the stage may disable pointer events */
+    transition: color 0.25s ease;
+}
+/* Hover / focus: fade to full black (white in dark mode) — no underline */
+.empty-state p a:hover,
+.empty-state p a:focus-visible {
+    color: var(--text-color);
+}
+
+/* The label is dimmed through its colour (not opacity) so the link can reach full black */
+@supports (color: color-mix(in srgb, black 40%, transparent)) {
+    .empty-state p {
+        opacity: 1;
+        color: color-mix(in srgb, var(--text-color) 40%, transparent);
+    }
+}
+
 /* 카드 기본 스타일 */
 .card {
     position: absolute;
