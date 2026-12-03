@@ -269,17 +269,24 @@
 
         let encoder;
         try {
-            const lib = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5/+esm');
-            const target = new lib.ArrayBufferTarget();
-            const muxer = new lib.Muxer({
-                target,
-                video: { codec: 'avc', width: W, height: H, frameRate: fps },
-                fastStart: 'in-memory',
+            const mb = await import('https://cdn.jsdelivr.net/npm/mediabunny@1/+esm');
+            const output = new mb.Output({
+                format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }),
+                target: new mb.BufferTarget(),
             });
+            const videoSource = new mb.EncodedVideoPacketSource('avc');
+            output.addVideoTrack(videoSource, { frameRate: fps });
+            await output.start();
+            let addChain = Promise.resolve();
 
             let encodeError = null;
             encoder = new VideoEncoder({
-                output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+                output: (chunk, meta) => {
+                    const packet = mb.EncodedPacket.fromEncodedChunk(chunk);
+                    addChain = addChain
+                        .then(() => videoSource.add(packet, meta))
+                        .catch(e => { encodeError = e; });
+                },
                 error: e => { encodeError = e; },
             });
             encoder.configure(config);
@@ -318,9 +325,11 @@
             await encoder.flush();
             if (encodeError) throw encodeError;
             encoder.close();
-            muxer.finalize();
+            await addChain;
+            if (encodeError) throw encodeError;
+            await output.finalize();
 
-            const blob = new Blob([target.buffer], { type: 'video/mp4' });
+            const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
             a.download = `decker-${W}x${H}-${fps}fps.mp4`;
