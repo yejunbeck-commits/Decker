@@ -478,23 +478,29 @@ html:has(body.dark-mode) {
     background-color: #111111;
 }
 
-/* A scrollable document is what lets Safari draw content behind its toolbar */
+/* Page scrolling is locked: the stage fills the screen and nothing moves.
+   (Scrolling was only needed to shrink Safari's address bar; it also caused accidental
+   double-tap zoom that could not be undone.) */
 html, body {
-    overflow-x: hidden;
-    overflow-y: auto;
+    overflow: hidden;
+    overscroll-behavior: none;
 }
 body {
     position: relative;
     display: block;
-    height: auto;
-    min-height: calc(100vh + 1px);      /* fallback */
-    min-height: calc(100lvh + 1px);     /* just taller than the screen → scrollable */
+    height: 100vh;          /* fallback */
+    height: 100lvh;         /* full screen, incl. the area behind Safari's toolbar */
+    min-height: 0;
 }
 
-/* The stage sticks to the screen, so scrolling never moves the cards */
+/* Double-tap-to-zoom off everywhere; taps and pans (e.g. the controls bar) still work */
+*, *::before, *::after {
+    touch-action: manipulation;
+}
+
 .stack-container {
-    /* sticky inside a scrollable document: this is what lets Safari paint the cards
-       behind its floating toolbar. (A fixed stage does NOT reach behind the toolbar.) */
+    /* stays 'sticky' (acts as relative now that nothing scrolls) so it keeps its own
+       stacking context, which the bottom fade inside it relies on */
     position: sticky;
     top: 0;
     height: 100vh;          /* fallback */
@@ -622,13 +628,6 @@ body.dark-mode .theme-btn .icon-moon { display: none; }
     transform: translateX(-50%);
 }
 
-/* ================= Hide page scrollbar ================= */
-html {
-    scrollbar-width: none;
-}
-html::-webkit-scrollbar {
-    display: none;
-}
 
 /* ================= Export modal: fully remove when closed ================= */
 .export-modal {
