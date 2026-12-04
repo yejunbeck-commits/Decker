@@ -14,13 +14,12 @@
     const progressText = document.getElementById('exportProgressText');
 
     const RES = {           // short side in px, bitrate in Mbps
-        '720p': { short: 720, mbps: 8 },
         '1080p': { short: 1080, mbps: 12 },
         '2K': { short: 1440, mbps: 20 },
         '4K': { short: 2160, mbps: 40 },
     };
     const RATIOS = { '1:1': [1, 1], '4:5': [4, 5], '9:16': [9, 16], '16:9': [16, 9] };
-    const settings = { ratio: '1:1', res: '720p', fps: 30, loops: 1 };
+    const settings = { ratio: '1:1', res: '1080p', fps: 30, loops: 1 };
     let ratioPicked = false;
 
     let cancelled = false;
@@ -237,10 +236,15 @@
     }
 
     async function runExport() {
+        if (!window.isSecureContext) {
+            alert('Video export requires a secure connection. Please open this page via https:// or localhost.');
+            return;
+        }
         if (!('VideoEncoder' in window)) {
             alert('Your browser does not support video export. Please use the latest Chrome, Edge, or Safari 17+.');
             return;
         }
+
         const cards = getCards();
         if (cards.length < 2) return;
 
